@@ -132,7 +132,7 @@ class BearerAuth:
 
 def mount_mcp(app: FastAPI) -> None:
     # DNS rebinding protection: only accept requests addressed to our own hostnames
-    hosts = [h.strip() for h in get_settings().mcp_allowed_hosts.split(",") if h.strip()]
+    hosts = get_settings().mcp_hosts
     security = TransportSecuritySettings(
         enable_dns_rebinding_protection=True,
         allowed_hosts=hosts + [f"{h}:*" for h in hosts],

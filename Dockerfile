@@ -16,4 +16,5 @@ COPY --from=web /web/dist /app/frontend/dist
 RUN useradd --create-home appuser && chown -R appuser /app
 USER appuser
 EXPOSE 8000
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
+# SEED_DEMO=true loads the sample workspace once; a failed seed never blocks the app from starting
+CMD ["sh", "-c", "if [ \"$SEED_DEMO\" = \"true\" ]; then python -m app.seed || echo 'Demo data not loaded'; fi; exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

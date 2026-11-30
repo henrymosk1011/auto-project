@@ -9,6 +9,7 @@ from datetime import date, timedelta
 
 from sqlalchemy import select
 
+from .config import get_settings
 from .db import Base, SessionLocal, engine
 from .models import (
     Activity,
@@ -48,7 +49,11 @@ def run() -> None:
     db = SessionLocal()
     if db.scalar(select(User).where(User.email == DEMO_EMAIL)):
         print("Demo data already loaded")
+        db.close()
         return
+    if get_settings().is_production and (not os.getenv("DEMO_PASSWORD") or len(DEMO_PASSWORD) < 12):
+        db.close()
+        raise SystemExit("Demo data not loaded: set DEMO_PASSWORD to 12 or more characters on a public server")
     org = Organization(name="Demo Brokers")
     db.add(org)
     db.flush()

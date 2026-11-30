@@ -1,8 +1,12 @@
-# Render blueprint: one web service plus a Postgres database
+# Render Blueprint: one web service plus a Postgres database, both on the Free plan.
+# Free limits: the app sleeps after 15 idle minutes (about a minute to wake up),
+# and the free database expires 30 days after it is created.
+# Before storing real customer data: switch both plans to paid and add Alembic migrations.
 services:
   - type: web
     name: brokerdesk
     runtime: docker
+    plan: free
     healthCheckPath: /api/health
     envVars:
       - key: ENVIRONMENT
@@ -15,9 +19,12 @@ services:
           property: connectionString
       - key: ALLOW_SIGNUP
         value: "false"
-      - key: MCP_ALLOWED_HOSTS
-        sync: false # set to your Render hostname and custom domain, comma separated
-      - key: ANTHROPIC_API_KEY
+      # Loads the sample workspace (demo@example.com) on start, once. Set to "false" to stop.
+      - key: SEED_DEMO
+        value: "true"
+      # Password for demo@example.com, 12 or more characters. Render asks for it during setup.
+      - key: DEMO_PASSWORD
         sync: false
 databases:
   - name: brokerdesk-db
+    plan: free

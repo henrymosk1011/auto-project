@@ -27,8 +27,11 @@ class Settings(BaseSettings):
     anthropic_api_key: str = ""
     ai_model: str = "claude-sonnet-5-5"
 
-    # Hostnames the MCP endpoint answers to (DNS rebinding protection). Add your Render or custom domain.
+    # Hostnames the MCP endpoint answers to (DNS rebinding protection). Add any custom domain here.
     mcp_allowed_hosts: str = "localhost,127.0.0.1"
+
+    # Set by Render automatically (for example brokerdesk.onrender.com) and always allowed
+    render_external_hostname: str = ""
 
     # Path to the built frontend, served by FastAPI in production
     frontend_dist: str = "../frontend/dist"
@@ -36,6 +39,14 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
+
+    @property
+    def mcp_hosts(self) -> list[str]:
+        hosts = [h.strip() for h in self.mcp_allowed_hosts.split(",") if h.strip()]
+        render_host = self.render_external_hostname.strip()
+        if render_host and render_host not in hosts:
+            hosts.append(render_host)
+        return hosts
 
 
 @lru_cache
