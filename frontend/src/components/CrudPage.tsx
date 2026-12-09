@@ -91,9 +91,9 @@ export function CrudPage<T extends { id: number }>({ endpoint, queryKey, fields,
       ) : !list.data?.items.length ? (
         <Empty title={emptyText ?? `No ${itemLabel}s yet`} />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div className="relative overflow-x-auto rounded-xl border border-line bg-surface">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
+            <thead className="bg-surface-2 text-xs uppercase tracking-wide text-muted">
               <tr>
                 {columns.map((c) => (
                   <th key={c.label} scope="col" className={`px-3 py-2 font-medium ${c.className ?? ""}`}>{c.label}</th>
@@ -101,11 +101,11 @@ export function CrudPage<T extends { id: number }>({ endpoint, queryKey, fields,
                 {canWrite && <th scope="col" className="px-3 py-2"><span className="sr-only">Actions</span></th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {list.data.items.map((row) => (
-                <tr key={row.id} className="hover:bg-slate-50">
+                <tr key={row.id} className="hover:bg-surface-2">
                   {columns.map((c) => (
-                    <td key={c.label} className={`px-3 py-2 text-slate-800 ${c.className ?? ""}`}>{c.render(row)}</td>
+                    <td key={c.label} className={`px-3 py-2 text-fg ${c.className ?? ""}`}>{c.render(row)}</td>
                   ))}
                   {canWrite && (
                     <td className="whitespace-nowrap px-3 py-2 text-right">
@@ -118,7 +118,7 @@ export function CrudPage<T extends { id: number }>({ endpoint, queryKey, fields,
                         aria-label={`Delete ${itemLabel}`}
                         onClick={() => { if (confirm(`Delete this ${itemLabel}?`)) remove.mutate(row.id); }}
                       >
-                        <Trash2 size={14} aria-hidden="true" className="text-red-700" />
+                        <Trash2 size={14} aria-hidden="true" className="text-bad" />
                       </Button>
                     </td>
                   )}
@@ -127,7 +127,7 @@ export function CrudPage<T extends { id: number }>({ endpoint, queryKey, fields,
             </tbody>
           </table>
           {list.data.total !== undefined && list.data.total > list.data.items.length && (
-            <p className="border-t border-slate-100 px-3 py-2 text-xs text-slate-600">Showing {list.data.items.length} of {list.data.total}. Search to narrow.</p>
+            <p className="border-t border-line px-3 py-2 text-xs text-muted">Showing {list.data.items.length} of {list.data.total}. Search to narrow.</p>
           )}
         </div>
       )}

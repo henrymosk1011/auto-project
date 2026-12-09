@@ -38,7 +38,7 @@ export function UploadButton({ path, label, invalidate }: { path: string; label:
         <Upload size={16} aria-hidden="true" /> {busy ? "Uploading" : label}
       </Button>
       {msg && (
-        <p role="status" className={`w-full rounded-lg px-3 py-2 text-sm ${msg.ok ? "bg-accent-soft text-accent-strong" : "bg-red-50 text-red-800"}`}>
+        <p role="status" className={`w-full rounded-lg px-3 py-2 text-sm ${msg.ok ? "bg-accent-soft text-accent-fg" : "bg-bad-soft text-bad"}`}>
           {msg.text}
         </p>
       )}

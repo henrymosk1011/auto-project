@@ -31,7 +31,7 @@ export default function Assistant() {
     <div>
       <PageHeader title="AI assistant" subtitle="Ask about your CRM, quotes, inventory and rate sheet in plain English." />
       {status.data && !status.data.configured && (
-        <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+        <p className="mb-4 rounded-lg bg-warn-soft px-3 py-2 text-sm text-warn">
           The assistant is off. Add an ANTHROPIC_API_KEY on the server to turn it on. You can also connect Claude directly from <Link to="/settings" className="font-medium underline">Settings</Link>.
         </p>
       )}
@@ -40,13 +40,13 @@ export default function Assistant() {
           {!messages.length && (
             <div className="flex flex-wrap gap-2">
               {SUGGESTIONS.map((s) => (
-                <button key={s} type="button" onClick={() => submit(s)} disabled={!status.data?.configured} className="rounded-full bg-slate-100 px-3 py-1.5 text-sm text-slate-800 hover:bg-slate-200 disabled:opacity-50">{s}</button>
+                <button key={s} type="button" onClick={() => submit(s)} disabled={!status.data?.configured} className="rounded-full bg-surface-3 px-3 py-1.5 text-sm text-fg hover:bg-surface-3 disabled:opacity-50">{s}</button>
               ))}
             </div>
           )}
           {messages.map((m, i) => (
             <div key={i} className={m.role === "user" ? "flex justify-end" : ""}>
-              <div className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm ${m.role === "user" ? "bg-accent text-white" : "bg-slate-100 text-slate-900"}`}>
+              <div className={`max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm ${m.role === "user" ? "bg-accent-strong text-snow" : "bg-surface-3 text-fg"}`}>
                 <p className="whitespace-pre-wrap">{m.content}</p>
                 {!!m.tools?.length && <div className="mt-1.5 flex flex-wrap gap-1">{m.tools.map((t, j) => <Badge key={j}>{t}</Badge>)}</div>}
               </div>
@@ -56,7 +56,7 @@ export default function Assistant() {
           <ErrorText error={send.error} />
           <div ref={endRef} />
         </div>
-        <form onSubmit={(e) => { e.preventDefault(); submit(input); }} className="mt-4 flex items-end gap-2 border-t border-slate-100 pt-4">
+        <form onSubmit={(e) => { e.preventDefault(); submit(input); }} className="mt-4 flex items-end gap-2 border-t border-line pt-4">
           <Textarea
             aria-label="Message"
             rows={2}

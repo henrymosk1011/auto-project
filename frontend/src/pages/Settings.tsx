@@ -75,12 +75,12 @@ function Team() {
   return (
     <Card title="Team" actions={can("manager") && <Button size="sm" onClick={() => { add.reset(); setOpen(true); }}>Add user</Button>}>
       <ErrorText error={update.error} />
-      <ul className="divide-y divide-slate-100">
+      <ul className="divide-y divide-line">
         {users.data?.map((u) => (
           <li key={u.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
             <div>
-              <p className="text-sm font-medium text-slate-900">{u.full_name || u.email} {!u.is_active && <Badge tone="red">Inactive</Badge>}</p>
-              <p className="text-xs text-slate-600">{u.email}</p>
+              <p className="text-sm font-medium text-fg">{u.full_name || u.email} {!u.is_active && <Badge tone="red">Inactive</Badge>}</p>
+              <p className="text-xs text-muted">{u.email}</p>
             </div>
             {can("manager") && u.id !== me?.id ? (
               <div className="flex items-center gap-2">
@@ -119,7 +119,7 @@ function Security() {
       <form onSubmit={(e) => { e.preventDefault(); change.mutate(); }} className="grid gap-3 sm:grid-cols-2">
         <Input label="Current password" type="password" autoComplete="current-password" required value={f.current_password} onChange={(e) => setF({ ...f, current_password: e.target.value })} />
         <Input label="New password" type="password" autoComplete="new-password" minLength={10} required value={f.new_password} onChange={(e) => setF({ ...f, new_password: e.target.value })} />
-        <div className="sm:col-span-2"><ErrorText error={change.error} />{change.isSuccess && <p role="status" className="text-sm text-accent-strong">Password changed. Other sessions were signed out.</p>}</div>
+        <div className="sm:col-span-2"><ErrorText error={change.error} />{change.isSuccess && <p role="status" className="text-sm text-accent-fg">Password changed. Other sessions were signed out.</p>}</div>
         <div className="flex justify-end sm:col-span-2"><Button type="submit">Change password</Button></div>
       </form>
     </Card>
@@ -137,37 +137,37 @@ function Connect() {
   return (
     <Card title="Connect Claude or another AI app (MCP)">
       <div className="space-y-4 text-sm">
-        <p className="text-slate-700">The AI app sees exactly what your account sees: CRM, quotes, inventory and live quoting from your rate sheet.</p>
+        <p className="text-fg-2">The AI app sees exactly what your account sees: CRM, quotes, inventory and live quoting from your rate sheet.</p>
         <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-600">Server URL</p>
-          <code className="mt-1 block break-all rounded-lg bg-slate-100 px-3 py-2 font-mono text-sm">{url}</code>
+          <p className="text-xs font-medium uppercase tracking-wide text-muted">Server URL</p>
+          <code className="mt-1 block break-all rounded-lg bg-surface-3 px-3 py-2 font-mono text-sm">{url}</code>
         </div>
         <form onSubmit={(e) => { e.preventDefault(); create.mutate(); }} className="flex flex-wrap items-end gap-2">
           <Input label="Token name" value={name} onChange={(e) => setName(e.target.value)} />
           <Button type="submit">Create token</Button>
         </form>
         {fresh && (
-          <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-3">
-            <p className="font-medium text-amber-900">Copy this token now. It will not be shown again.</p>
+          <div className="space-y-2 rounded-lg border border-warn/40 bg-warn-soft p-3">
+            <p className="font-medium text-warn">Copy this token now. It will not be shown again.</p>
             <code className="block break-all font-mono text-sm">{fresh}</code>
-            <p className="text-slate-800">Claude Code:</p>
-            <code className="block break-all rounded bg-white px-2 py-1 font-mono text-xs">claude mcp add --transport http brokerdesk {url} --header "Authorization: Bearer {fresh}"</code>
-            <p className="text-slate-800">Apps that use a JSON config:</p>
-            <pre className="overflow-x-auto rounded bg-white px-2 py-1 font-mono text-xs">{JSON.stringify({ mcpServers: { brokerdesk: { url, headers: { Authorization: `Bearer ${fresh}` } } } }, null, 2)}</pre>
+            <p className="text-fg">Claude Code:</p>
+            <code className="block break-all rounded bg-surface px-2 py-1 font-mono text-xs">claude mcp add --transport http brokerdesk {url} --header "Authorization: Bearer {fresh}"</code>
+            <p className="text-fg">Apps that use a JSON config:</p>
+            <pre className="overflow-x-auto rounded bg-surface px-2 py-1 font-mono text-xs">{JSON.stringify({ mcpServers: { brokerdesk: { url, headers: { Authorization: `Bearer ${fresh}` } } } }, null, 2)}</pre>
           </div>
         )}
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-line">
           {tokens.data?.filter((t) => !t.revoked).map((t) => (
             <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <div>
-                <p className="font-medium">{t.name} <span className="font-mono text-xs text-slate-600">{t.prefix}...</span></p>
-                <p className="text-xs text-slate-600">Created {dateTime(t.created_at)}{t.last_used_at ? `, last used ${dateTime(t.last_used_at)}` : ", never used"}</p>
+                <p className="font-medium">{t.name} <span className="font-mono text-xs text-muted">{t.prefix}...</span></p>
+                <p className="text-xs text-muted">Created {dateTime(t.created_at)}{t.last_used_at ? `, last used ${dateTime(t.last_used_at)}` : ", never used"}</p>
               </div>
               <Button size="sm" variant="danger" onClick={() => revoke.mutate(t.id)}>Revoke</Button>
             </li>
           ))}
         </ul>
-        <p className="text-xs text-slate-600">One click OAuth sign in for Claude.ai and ChatGPT connectors is on the roadmap. Until then, use a token with clients that accept custom headers.</p>
+        <p className="text-xs text-muted">One click OAuth sign in for Claude.ai and ChatGPT connectors is on the roadmap. Until then, use a token with clients that accept custom headers.</p>
       </div>
     </Card>
   );
@@ -176,8 +176,8 @@ function Connect() {
 export default function SettingsPage() {
   const [tab, setTab] = useState<"workspace" | "team" | "security" | "connect">("workspace");
   return (
-    <div>
-      <PageHeader title="Settings" />
+    <div className="max-w-4xl">
+      <PageHeader title="Settings" subtitle="Workspace defaults, your team, your password and AI connections." />
       <Tabs value={tab} onChange={setTab} tabs={[{ id: "workspace", label: "Workspace" }, { id: "team", label: "Team" }, { id: "security", label: "Password" }, { id: "connect", label: "AI connections" }]} />
       {tab === "workspace" && <Workspace />}
       {tab === "team" && <Team />}

@@ -17,7 +17,7 @@ export default function Quotes() {
       <PageHeader
         title="Quotes"
         subtitle="Saved quotes with the numbers frozen at the time you saved them."
-        actions={<Link to="/calculate" className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3.5 py-2 text-sm font-medium text-white hover:bg-accent-strong"><Plus size={16} aria-hidden="true" /> New quote</Link>}
+        actions={<Link to="/calculate" className="inline-flex items-center gap-1.5 rounded-lg bg-accent-strong px-3.5 py-2 text-sm font-medium text-snow hover:bg-accent-deep"><Plus size={16} aria-hidden="true" /> New quote</Link>}
       />
       <Input placeholder="Search by vehicle or title" aria-label="Search quotes" value={q} onChange={(e) => setQ(e.target.value)} className="mb-3 max-w-xs" />
       {list.isLoading ? (
@@ -25,9 +25,9 @@ export default function Quotes() {
       ) : !list.data?.items.length ? (
         <Empty title="No quotes yet">Run the calculator and save a quote.</Empty>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div className="relative overflow-x-auto rounded-xl border border-line bg-surface">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
+            <thead className="bg-surface-2 text-xs uppercase tracking-wide text-muted">
               <tr>
                 <th scope="col" className="px-3 py-2 font-medium">Quote</th>
                 <th scope="col" className="px-3 py-2 font-medium">Type</th>
@@ -37,17 +37,17 @@ export default function Quotes() {
                 <th scope="col" className="px-3 py-2 font-medium">Saved</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {list.data.items.map((qt) => (
-                <tr key={qt.id} className="hover:bg-slate-50">
+                <tr key={qt.id} className="hover:bg-surface-2">
                   <td className="px-3 py-2">
-                    <Link to={`/quotes/${qt.id}`} className="font-medium text-accent-strong hover:underline">#{qt.id} {qt.title}</Link>
+                    <Link to={`/quotes/${qt.id}`} className="font-medium text-accent-fg hover:underline">#{qt.id} {qt.title}</Link>
                   </td>
                   <td className="px-3 py-2 capitalize">{qt.selected?.deal_type ?? "Not chosen"}</td>
                   <td className="num px-3 py-2 text-right">{qt.selected ? (qt.selected.deal_type === "cash" ? money(qt.selected.result.out_the_door) : `${money(qt.selected.monthly_payment)}/mo`) : ""}</td>
                   <td className="px-3 py-2">{qt.selected?.lender_name}{qt.selected?.term ? `, ${qt.selected.term} mo` : ""}</td>
                   <td className="px-3 py-2"><Badge tone={statusTone(qt.status)}>{qt.status}</Badge></td>
-                  <td className="px-3 py-2 text-slate-700">{date(qt.created_at)}</td>
+                  <td className="px-3 py-2 text-fg-2">{date(qt.created_at)}</td>
                 </tr>
               ))}
             </tbody>

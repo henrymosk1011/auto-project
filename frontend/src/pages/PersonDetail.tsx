@@ -3,6 +3,7 @@ import { CheckCircle2, Circle, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Badge, Button, Card, Checkbox, Empty, ErrorText, Input, Modal, PageHeader, Select, Spinner, Tabs, Textarea } from "../components/ui";
+import { CrmBar } from "../components/SectionNav";
 import { api, type Page } from "../lib/api";
 import { date, dateTime, fullName, money, vehicleName } from "../lib/format";
 import type { Person, Quote, Stage } from "../lib/types";
@@ -75,13 +76,14 @@ export default function PersonDetail() {
 
   return (
     <div>
+      <CrmBar />
       <PageHeader
         title={fullName(p)}
         subtitle={[p.phone, p.email, p.source && `Source: ${p.source}`].filter(Boolean).join(", ")}
         actions={
           <>
             {p.is_dead && <Badge tone="red">Dead lead</Badge>}
-            <Link to="/calculate" className="inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-medium text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50">New quote</Link>
+            <Link to="/calculate" className="inline-flex items-center rounded-lg px-3.5 py-2 text-sm font-medium text-fg ring-1 ring-line-strong hover:bg-surface-2">New quote</Link>
             <Button onClick={() => openOpp.mutate()} disabled={!stages.data}><Plus size={16} aria-hidden="true" /> Opportunity</Button>
           </>
         }
@@ -103,15 +105,15 @@ export default function PersonDetail() {
                 {d.data.activities.map((a) => (
                   <li key={a.id} className="flex gap-3">
                     {a.kind === "task" ? (
-                      <button type="button" onClick={() => toggleTask.mutate(a)} aria-label={a.completed_at ? "Mark task not done" : "Mark task done"} className="mt-0.5 text-accent-strong">
+                      <button type="button" onClick={() => toggleTask.mutate(a)} aria-label={a.completed_at ? "Mark task not done" : "Mark task done"} className="mt-0.5 text-accent-fg">
                         {a.completed_at ? <CheckCircle2 size={18} aria-hidden="true" /> : <Circle size={18} aria-hidden="true" />}
                       </button>
                     ) : (
-                      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-slate-300" aria-hidden="true" />
+                      <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-line-strong" aria-hidden="true" />
                     )}
                     <div className="min-w-0">
-                      <p className={`whitespace-pre-wrap text-sm text-slate-900 ${a.completed_at ? "line-through decoration-slate-400" : ""}`}>{a.body}</p>
-                      <p className="text-xs text-slate-600">
+                      <p className={`whitespace-pre-wrap text-sm text-fg ${a.completed_at ? "line-through decoration-faint" : ""}`}>{a.body}</p>
+                      <p className="text-xs text-muted">
                         {a.kind}, {dateTime(a.created_at)}{a.due_at ? `, due ${dateTime(a.due_at)}` : ""}
                       </p>
                     </div>
@@ -124,11 +126,11 @@ export default function PersonDetail() {
           </Card>
           <Card title="Quotes">
             {d.data.quotes.length ? (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-line">
                 {d.data.quotes.map((q) => (
                   <li key={q.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                    <Link to={`/quotes/${q.id}`} className="font-medium text-accent-strong hover:underline">#{q.id} {q.title}</Link>
-                    <span className="num text-slate-700">{q.selected ? `${money(q.selected.monthly_payment)}/mo, ${q.selected.lender_name}` : "No option chosen"}</span>
+                    <Link to={`/quotes/${q.id}`} className="font-medium text-accent-fg hover:underline">#{q.id} {q.title}</Link>
+                    <span className="num text-fg-2">{q.selected ? `${money(q.selected.monthly_payment)}/mo, ${q.selected.lender_name}` : "No option chosen"}</span>
                   </li>
                 ))}
               </ul>
@@ -138,11 +140,11 @@ export default function PersonDetail() {
           </Card>
           <Card title="Opportunities">
             {d.data.opportunities.length ? (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-line">
                 {d.data.opportunities.map((o) => (
                   <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                    <Link to={`/crm/pipeline?opportunity=${o.id}`} className="font-medium text-accent-strong hover:underline">{o.title || "Opportunity"}</Link>
-                    <span className="text-slate-700">{stages.data?.items.find((s) => s.id === o.stage_id)?.name}{o.sold_on ? `, sold ${date(o.sold_on)}` : ""}</span>
+                    <Link to={`/crm/pipeline?opportunity=${o.id}`} className="font-medium text-accent-fg hover:underline">{o.title || "Opportunity"}</Link>
+                    <span className="text-fg-2">{stages.data?.items.find((s) => s.id === o.stage_id)?.name}{o.sold_on ? `, sold ${date(o.sold_on)}` : ""}</span>
                   </li>
                 ))}
               </ul>
@@ -183,7 +185,7 @@ export default function PersonDetail() {
               <div className="text-sm">
                 <p className="font-medium">{d.data.household.name}</p>
                 <ul className="mt-1 space-y-0.5">
-                  {d.data.household.members.map((m) => <li key={m.id}><Link to={`/crm/people/${m.id}`} className="text-accent-strong hover:underline">{m.name}</Link></li>)}
+                  {d.data.household.members.map((m) => <li key={m.id}><Link to={`/crm/people/${m.id}`} className="text-accent-fg hover:underline">{m.name}</Link></li>)}
                 </ul>
               </div>
             ) : (
@@ -195,11 +197,11 @@ export default function PersonDetail() {
           </Card>
           <Card title="Vehicles" actions={<Button size="sm" variant="secondary" onClick={() => setVehicleOpen(true)}><Plus size={14} aria-hidden="true" /> Vehicle</Button>}>
             {d.data.vehicles.length ? (
-              <ul className="divide-y divide-slate-100 text-sm">
+              <ul className="divide-y divide-line text-sm">
                 {d.data.vehicles.map((v) => (
                   <li key={v.id} className="py-2">
-                    <p className="font-medium text-slate-900">{vehicleName(v)}</p>
-                    <p className="text-xs text-slate-600">
+                    <p className="font-medium text-fg">{vehicleName(v)}</p>
+                    <p className="text-xs text-muted">
                       {v.status}{v.deal_type ? `, ${v.deal_type}` : ""}{v.lender ? ` with ${v.lender}` : ""}{v.lease_end_date ? `, lease ends ${date(v.lease_end_date)}` : ""}
                     </p>
                   </li>

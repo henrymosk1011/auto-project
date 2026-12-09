@@ -3,6 +3,7 @@
 from datetime import date, datetime, timezone
 
 from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import false as sa_false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -201,6 +202,11 @@ class Dealership(TimestampMixin, Base):
     phone: Mapped[str] = mapped_column(String(40), default="")
     website: Mapped[str] = mapped_column(String(300), default="")
     contact_name: Mapped[str] = mapped_column(String(120), default="")
+    # Saved dealers show in the inventory sidebar and power the "My dealers" filter
+    is_saved: Mapped[bool] = mapped_column(Boolean, default=False, server_default=sa_false())
+    # Filled from the ZIP code so inventory can be searched by distance
+    latitude: Mapped[float | None] = mapped_column(Float)
+    longitude: Mapped[float | None] = mapped_column(Float)
 
 
 class Listing(TimestampMixin, Base):
@@ -210,13 +216,16 @@ class Listing(TimestampMixin, Base):
     dealership_id: Mapped[int | None] = mapped_column(ForeignKey("dealerships.id", ondelete="SET NULL"))
     vin: Mapped[str] = mapped_column(String(17), index=True)
     stock_number: Mapped[str] = mapped_column(String(40), default="")
-    condition: Mapped[str] = mapped_column(String(10), default="new")  # new, used
+    condition: Mapped[str] = mapped_column(String(10), default="new")  # new, used, certified
+    availability: Mapped[str] = mapped_column(String(12), default="on_lot", server_default="on_lot")  # on_lot, in_transit, build
     model_year: Mapped[int] = mapped_column(Integer)
     make: Mapped[str] = mapped_column(String(60), index=True)
     model: Mapped[str] = mapped_column(String(80))
     trim: Mapped[str] = mapped_column(String(120), default="")
     exterior_color: Mapped[str] = mapped_column(String(80), default="")
     interior_color: Mapped[str] = mapped_column(String(80), default="")
+    drivetrain: Mapped[str] = mapped_column(String(10), default="", server_default="")  # AWD, FWD, RWD, 4WD
+    seats: Mapped[int | None] = mapped_column(Integer)
     miles: Mapped[int] = mapped_column(Integer, default=0)
     msrp: Mapped[float | None] = mapped_column(Float)
     price: Mapped[float | None] = mapped_column(Float)
@@ -311,7 +320,9 @@ class Opportunity(TimestampMixin, Base):
     notes: Mapped[str] = mapped_column(Text, default="")
     # Sale details, filled when the deal closes
     sold_on: Mapped[date | None] = mapped_column(Date)
-    sold_vehicle_id: Mapped[int | None] = mapped_column(ForeignKey("customer_vehicles.id", ondelete="SET NULL"))
+    sold_vehicle_id: Mapped[int | None] = mapped_column(
+        ForeignKey("customer_vehicles.id", ondelete="SET NULL", use_alter=True, name="opportunities_sold_vehicle_id_fkey")
+    )
     deal_type: Mapped[str] = mapped_column(String(10), default="")
     lender: Mapped[str] = mapped_column(String(120), default="")
     front_profit: Mapped[float] = mapped_column(Float, default=0)

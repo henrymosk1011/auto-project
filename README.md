@@ -53,12 +53,14 @@ cd frontend && npm run build           # typecheck plus production build
 
 1. Push this repo to GitHub.
 2. In Render, choose **New, Blueprint**, and pick this repo. It reads `render.yaml` (Free plan web service plus Free Postgres).
-3. When asked, set `DEMO_PASSWORD` (12 or more characters). The sample workspace loads on first start; sign in as `demo@example.com`.
+3. When asked, set `DEMO_PASSWORD` (12 or more characters). The sample workspace loads on first start; sign in as `demo@example.com`. Newer sample records are added once to an existing demo workspace when the app updates.
 4. Optional: add `ANTHROPIC_API_KEY` in the service's Environment tab to turn on the AI assistant.
 5. Optional: add `MCP_ALLOWED_HOSTS` for a custom domain. The `onrender.com` hostname is allowed automatically.
 6. To start with your own workspace instead of the sample one, set `SEED_DEMO` to `false` before the first deploy, then open the site and create the first account. That account becomes the owner; signup closes after that and teammates are added in Settings.
 
-Free plan limits: the app sleeps after 15 idle minutes, and the Free database expires 30 days after creation. Switch both to paid plans, and add Alembic migrations, before storing real customer data.
+Database migrations run automatically on every start.
+
+Free plan limits: the app sleeps after 15 idle minutes, and the Free database expires 30 days after creation. Switch both to paid plans before storing real customer data.
 
 ## Connect Claude (MCP)
 

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { CrudPage } from "../components/CrudPage";
 import { UploadButton } from "../components/UploadButton";
+import { DataBar } from "../components/SectionNav";
 import { Badge, Button, PageHeader, Tabs } from "../components/ui";
 import { api, downloadFile, type Page } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -32,6 +33,7 @@ export default function RateSheets() {
 
   return (
     <div>
+      <DataBar />
       <PageHeader
         title="Rate sheets"
         subtitle="Your lender programs. Update them each month from the lender bulletins. Only managers and owners can edit."

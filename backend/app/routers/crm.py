@@ -236,8 +236,61 @@ def list_opportunities(
     if q:
         like = f"%{q.lower()}%"
         stmt = stmt.where(or_(func.lower(Person.first_name).like(like), func.lower(Person.last_name).like(like), func.lower(Opportunity.title).like(like)))
-    rows = db.scalars(stmt.order_by(Opportunity.stage_id, Opportunity.position, Opportunity.updated_at.desc()).limit(limit))
-    return {"items": [_opp_out(o) for o in rows]}
+    rows = list(db.scalars(stmt.order_by(Opportunity.stage_id, Opportunity.position, Opportunity.updated_at.desc()).limit(limit)))
+    return {"items": _with_card_details(db, user.org_id, rows)}
+
+
+STALE_AFTER = timedelta(days=7)
+
+
+def _aware(dt: datetime | None) -> datetime | None:
+    # SQLite hands back naive datetimes; everything is stored in UTC
+    return dt.replace(tzinfo=timezone.utc) if dt and dt.tzinfo is None else dt
+
+
+def _with_card_details(db: Session, org_id: int, rows: list[Opportunity]) -> list[dict]:
+    """Add what a pipeline card shows: phone, vehicle of interest and a follow up status."""
+    ids = [o.id for o in rows]
+    if not ids:
+        return []
+    next_task = dict(db.execute(
+        select(Activity.opportunity_id, func.min(Activity.due_at)).where(
+            Activity.org_id == org_id, Activity.opportunity_id.in_(ids), Activity.kind == "task",
+            Activity.completed_at.is_(None), Activity.due_at.is_not(None),
+        ).group_by(Activity.opportunity_id)
+    ).all())
+    last_touch = dict(db.execute(
+        select(Activity.opportunity_id, func.max(Activity.created_at)).where(
+            Activity.org_id == org_id, Activity.opportunity_id.in_(ids), Activity.kind != "system",
+        ).group_by(Activity.opportunity_id)
+    ).all())
+    vehicles: dict[int, str] = {}
+    for opp_id, title in db.execute(
+        select(Quote.opportunity_id, Quote.title).where(Quote.org_id == org_id, Quote.opportunity_id.in_(ids)).order_by(Quote.created_at.desc())
+    ):
+        vehicles.setdefault(opp_id, title)
+    now = datetime.now(timezone.utc)
+    out = []
+    for o in rows:
+        item = _opp_out(o)
+        item["person_phone"] = o.person.phone if o.person else ""
+        item["vehicle"] = vehicles.get(o.id) or o.title
+        due = _aware(next_task.get(o.id))
+        touched = max(filter(None, [_aware(last_touch.get(o.id)), _aware(o.updated_at), _aware(o.created_at)]), default=now)
+        if o.stage and o.stage.kind != "open":
+            status = "closed"
+        elif due and due < now:
+            status = "overdue"
+        elif due and due < now + timedelta(days=1):
+            status = "due_soon"
+        elif not due and now - touched > STALE_AFTER:
+            status = "stale"
+        else:
+            status = "on_track"
+        item["follow_up"] = status
+        item["next_task_due"] = due.isoformat() if due else None
+        out.append(item)
+    return out
 
 
 @extras.get("/opportunities/counts")

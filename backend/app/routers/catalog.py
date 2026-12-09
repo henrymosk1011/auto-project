@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from ..crud import crud_router
 from ..db import get_db
 from ..deps import current_user, require_role
-from ..models import FinanceProgram, LeaseProgram, Lender, Rebate, TaxLocation, User, VehiclePricing
+from ..models import FinanceProgram, LeaseProgram, Lender, Listing, Rebate, TaxLocation, User, VehiclePricing
 from ..schemas import (
     FinanceProgramIn,
     FinanceProgramOut,
@@ -30,6 +30,7 @@ from ..schemas import (
     TaxLocationUpdate,
 )
 from ..services.csv_io import read_csv, to_bool, to_date, to_float, to_int, write_csv
+from ..services.vin import VinLookupError, decode_nhtsa, normalize_vin
 
 
 def _one_default_tax_location(db: Session, obj: TaxLocation, user: User) -> None:
@@ -244,6 +245,29 @@ def export_pricing(user: User = Depends(current_user), db: Session = Depends(get
     rows = db.scalars(select(VehiclePricing).where(VehiclePricing.org_id == user.org_id))
     data = [{f: getattr(r, f) for f in PRICING_CSV_FIELDS} for r in rows]
     return PlainTextResponse(write_csv(data, PRICING_CSV_FIELDS), media_type="text/csv")
+
+
+@extras.get("/catalog/vin/{vin}")
+def lookup_vin(vin: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Year, make, model and trim for a VIN. Your own inventory wins over the public decoder."""
+    v = normalize_vin(vin)
+    if not v:
+        raise HTTPException(422, detail="A VIN is 17 letters and numbers, without I, O or Q")
+    listing = db.scalar(select(Listing).where(Listing.org_id == user.org_id, Listing.vin == v))
+    if listing:
+        return {
+            "source": "inventory", "vin": v, "listing_id": listing.id, "model_year": listing.model_year, "make": listing.make,
+            "model": listing.model, "trim": listing.trim, "condition": listing.condition, "msrp": listing.msrp, "price": listing.price,
+        }
+    try:
+        out = decode_nhtsa(v)
+    except VinLookupError as e:
+        raise HTTPException(502, detail=str(e)) from e
+    # Use the pricing index spelling of the make when it matches, so lookups line up
+    known = db.scalar(select(VehiclePricing.make).where(VehiclePricing.org_id == user.org_id, func.lower(VehiclePricing.make) == out["make"].lower()).limit(1))
+    if known:
+        out["make"] = known
+    return {"source": "nhtsa", "vin": v, **out}
 
 
 @extras.get("/catalog/makes")

@@ -311,6 +311,7 @@ class DealershipIn(BaseModel):
     phone: str = ""
     website: str = ""
     contact_name: str = ""
+    is_saved: bool = False
 
 
 class DealershipUpdate(Partial):
@@ -322,23 +323,29 @@ class DealershipUpdate(Partial):
     phone: str | None = None
     website: str | None = None
     contact_name: str | None = None
+    is_saved: bool | None = None
 
 
 class DealershipOut(ORM, DealershipIn):
     id: int
+    latitude: float | None = None
+    longitude: float | None = None
 
 
 class ListingIn(BaseModel):
     dealership_id: int | None = None
     vin: str = Field(min_length=11, max_length=17)
     stock_number: str = ""
-    condition: Literal["new", "used"] = "new"
+    condition: Literal["new", "used", "certified"] = "new"
+    availability: Literal["on_lot", "in_transit", "build"] = "on_lot"
     model_year: int
     make: str
     model: str
     trim: str = ""
     exterior_color: str = ""
     interior_color: str = ""
+    drivetrain: str = Field("", max_length=10)
+    seats: int | None = Field(None, ge=1, le=15)
     miles: int = 0
     msrp: float | None = None
     price: float | None = None
@@ -349,10 +356,13 @@ class ListingIn(BaseModel):
 class ListingUpdate(Partial):
     dealership_id: int | None = None
     stock_number: str | None = None
-    condition: Literal["new", "used"] | None = None
+    condition: Literal["new", "used", "certified"] | None = None
+    availability: Literal["on_lot", "in_transit", "build"] | None = None
     trim: str | None = None
     exterior_color: str | None = None
     interior_color: str | None = None
+    drivetrain: str | None = Field(None, max_length=10)
+    seats: int | None = Field(None, ge=1, le=15)
     miles: int | None = None
     msrp: float | None = None
     price: float | None = None
@@ -589,6 +599,8 @@ class DeskRequest(BaseModel):
     msrp: float = Field(gt=0)
     selling_price: float = Field(gt=0)
     invoice: float | None = None
+    # What the dealer charges the broker. When given, profit shows the markup (selling price minus cost).
+    cost: float | None = None
     broker_fee: float = 0
     deal_types: list[DealType] = ["lease", "finance", "cash"]
     lease_terms: list[int] | None = None

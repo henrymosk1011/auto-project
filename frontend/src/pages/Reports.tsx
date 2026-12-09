@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Card, Empty, Input, PageHeader, Spinner, Stat } from "../components/ui";
+import { CrmBar } from "../components/SectionNav";
 import { api } from "../lib/api";
 import { money0 } from "../lib/format";
 
@@ -20,10 +21,10 @@ function BarList({ data, valueKey = "total_profit", format = money0 }: { data: B
       {rows.map(([k, v]) => (
         <li key={k}>
           <div className="flex justify-between text-sm">
-            <span className="text-slate-800">{k}</span>
-            <span className="num font-medium text-slate-900">{format(v[valueKey])} <span className="font-normal text-slate-600">({v.deals})</span></span>
+            <span className="text-fg">{k}</span>
+            <span className="num font-medium text-fg">{format(v[valueKey])} <span className="font-normal text-muted">({v.deals})</span></span>
           </div>
-          <div className="mt-1 h-2 rounded-full bg-slate-100" aria-hidden="true">
+          <div className="mt-1 h-2 rounded-full bg-surface-3" aria-hidden="true">
             <div className="h-2 rounded-full bg-accent" style={{ width: `${(v[valueKey] / max) * 100}%` }} />
           </div>
         </li>
@@ -41,6 +42,7 @@ export default function Reports() {
   const maxMonth = Math.max(...months.map(([, v]) => v.total_profit), 1);
   return (
     <div>
+      <CrmBar />
       <PageHeader
         title="Reports"
         subtitle="Closed deals and profit. Profit is front gross plus broker fee."
@@ -66,9 +68,9 @@ export default function Reports() {
               <div className="flex h-48 items-end gap-2" role="img" aria-label={`Profit by month: ${months.map(([m, v]) => `${m} ${money0(v.total_profit)}`).join(", ")}`}>
                 {months.map(([m, v]) => (
                   <div key={m} className="flex flex-1 flex-col items-center gap-1">
-                    <span className="num text-xs text-slate-700">{money0(v.total_profit)}</span>
+                    <span className="num text-xs text-fg-2">{money0(v.total_profit)}</span>
                     <div className="w-full max-w-12 rounded-t-md bg-accent" style={{ height: `${Math.max((v.total_profit / maxMonth) * 140, 4)}px` }} />
-                    <span className="text-xs text-slate-600">{m.slice(5)}/{m.slice(2, 4)}</span>
+                    <span className="text-xs text-muted">{m.slice(5)}/{m.slice(2, 4)}</span>
                   </div>
                 ))}
               </div>

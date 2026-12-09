@@ -8,7 +8,7 @@ from sqlalchemy.exc import IntegrityError
 
 from . import models  # noqa: F401  registers tables
 from .config import get_settings
-from .db import Base, engine
+from .migrate import run_migrations
 from .routers import ai, auth, catalog, crm, desking, inventory, reports
 
 settings = get_settings()
@@ -18,7 +18,7 @@ settings = get_settings()
 async def lifespan(app_: FastAPI):
     if settings.is_production and settings.secret_key == "dev-only-change-me":
         raise RuntimeError("Set SECRET_KEY before running in production")
-    Base.metadata.create_all(engine)
+    run_migrations()
     mcp = getattr(app_.state, "mcp_server", None)
     if mcp is not None:
         # Mounted apps do not get their own lifespan, so run the MCP session manager here

@@ -26,22 +26,22 @@ export default function Login() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="hidden flex-col justify-between bg-ink p-10 text-white lg:flex">
+      <div className="hidden flex-col justify-between bg-ink p-10 text-snow lg:flex">
         <div className="flex items-center gap-2">
           <img src="/favicon.svg" alt="" className="h-8 w-8" />
           <span className="text-lg font-semibold">BrokerDesk</span>
         </div>
         <div>
           <h1 className="text-3xl font-semibold leading-tight">Quote every lender in seconds.<br />Close more deals.</h1>
-          <p className="mt-3 max-w-md text-slate-300">Lease and finance desking, your own rate sheets, shared pricing, and a CRM built for brokers and salespeople.</p>
+          <p className="mt-3 max-w-md text-snow/80">Lease and finance desking, your own rate sheets, shared pricing, and a CRM built for brokers and salespeople.</p>
         </div>
-        <p className="text-xs text-slate-400">Payments are estimates until approved by the lender.</p>
+        <p className="text-xs text-snow/70">Payments are estimates until approved by the lender.</p>
       </div>
       <div className="flex items-center justify-center p-6">
         <form onSubmit={submit} className="w-full max-w-sm space-y-4">
           <div>
-            <h2 className="text-xl font-semibold text-slate-900">{mode === "login" ? "Sign in" : "Create your workspace"}</h2>
-            <p className="text-sm text-slate-600">{mode === "login" ? "Welcome back." : "You will be the owner of a new organization."}</p>
+            <h2 className="text-xl font-semibold text-fg">{mode === "login" ? "Sign in" : "Create your workspace"}</h2>
+            <p className="text-sm text-muted">{mode === "login" ? "Welcome back." : "You will be the owner of a new organization."}</p>
           </div>
           {mode === "register" && (
             <>
@@ -64,9 +64,9 @@ export default function Login() {
           <Button type="submit" className="w-full" disabled={busy}>
             {busy ? "Please wait" : mode === "login" ? "Sign in" : "Create workspace"}
           </Button>
-          <p className="text-center text-sm text-slate-700">
+          <p className="text-center text-sm text-fg-2">
             {mode === "login" ? "New here?" : "Already have an account?"}{" "}
-            <button type="button" className="font-medium text-accent-strong hover:underline" onClick={() => setMode(mode === "login" ? "register" : "login")}>
+            <button type="button" className="font-medium text-accent-fg hover:underline" onClick={() => setMode(mode === "login" ? "register" : "login")}>
               {mode === "login" ? "Create a workspace" : "Sign in"}
             </button>
           </p>

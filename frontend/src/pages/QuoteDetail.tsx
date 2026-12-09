@@ -51,10 +51,10 @@ export default function QuoteDetail() {
       <ErrorText error={patch.error || recalc.error || del.error} />
       <div className="grid gap-5 lg:grid-cols-3">
         <Card title="Options" className="lg:col-span-2">
-          <p className="mb-2 text-sm text-slate-600">Choose the option to present. It drives the PDF and text summary.</p>
-          <div className="overflow-x-auto">
+          <p className="mb-2 text-sm text-muted">Choose the option to present. It drives the PDF and text summary.</p>
+          <div className="relative overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs uppercase tracking-wide text-slate-600">
+              <thead className="text-xs uppercase tracking-wide text-muted">
                 <tr>
                   <th scope="col" className="px-2 py-2 font-medium">Type</th>
                   <th scope="col" className="px-2 py-2 font-medium">Lender</th>
@@ -64,7 +64,7 @@ export default function QuoteDetail() {
                   <th scope="col" className="px-2 py-2"><span className="sr-only">Choose</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {q.options.map((o, i) => {
                   const chosen = !!sel && sel.deal_type === o.deal_type && sel.lender_name === o.lender_name && sel.term === o.term;
                   return (
@@ -88,7 +88,7 @@ export default function QuoteDetail() {
           <Card title="Customer">
             {q.person_id && person.data ? (
               <div className="space-y-2">
-                <Link to={`/crm/people/${q.person_id}`} className="font-medium text-accent-strong hover:underline">{fullName(person.data)}</Link>
+                <Link to={`/crm/people/${q.person_id}`} className="font-medium text-accent-fg hover:underline">{fullName(person.data)}</Link>
                 <Button size="sm" variant="ghost" onClick={() => patch.mutate({ person_id: null })}>Remove customer</Button>
               </div>
             ) : (
@@ -106,10 +106,10 @@ export default function QuoteDetail() {
           {sel && (
             <Card title="Chosen option">
               <p className="num text-2xl font-semibold">{sel.deal_type === "cash" ? money(sel.result.out_the_door) : `${money(sel.monthly_payment)}/mo`}</p>
-              <p className="text-sm text-slate-700">{sel.lender_name}{sel.term ? `, ${sel.term} months` : ""}</p>
-              <p className="mt-1 text-sm text-slate-700">Due at signing {money(sel.due_at_signing)}</p>
+              <p className="text-sm text-fg-2">{sel.lender_name}{sel.term ? `, ${sel.term} months` : ""}</p>
+              <p className="mt-1 text-sm text-fg-2">Due at signing {money(sel.due_at_signing)}</p>
               {(sel.profit.front !== null || sel.profit.broker_fee > 0) && (
-                <p className="mt-2 text-xs text-slate-600">Profit: front {money(sel.profit.front ?? 0)}, broker fee {money(sel.profit.broker_fee)}</p>
+                <p className="mt-2 text-xs text-muted">Profit: front {money(sel.profit.front ?? 0)}, broker fee {money(sel.profit.broker_fee)}</p>
               )}
             </Card>
           )}

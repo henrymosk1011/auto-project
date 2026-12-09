@@ -1,4 +1,5 @@
 import { CrudPage } from "../components/CrudPage";
+import { DataBar } from "../components/SectionNav";
 import { Badge, PageHeader } from "../components/ui";
 import { money, pct } from "../lib/format";
 
@@ -11,6 +12,7 @@ const METHODS = [
 export default function TaxLocations() {
   return (
     <div>
+      <DataBar />
       <PageHeader title="Tax locations" subtitle="Saved tax rates and fees by customer location. Verify rates with the state before quoting." />
       <CrudPage<any>
         endpoint="/tax-locations"

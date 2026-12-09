@@ -15,10 +15,10 @@ export function PersonPicker({ value, onChange, label = "Customer" }: { value: P
   if (value)
     return (
       <div>
-        <p className="mb-1 text-xs font-medium text-slate-700">{label}</p>
-        <div className="flex items-center justify-between rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-sm">
+        <p className="mb-1 text-xs font-medium text-fg-2">{label}</p>
+        <div className="flex items-center justify-between rounded-lg border border-line-strong bg-surface-2 px-3 py-2 text-sm">
           <span>{fullName(value)}{value.phone ? `, ${value.phone}` : ""}</span>
-          <button type="button" className="text-xs font-medium text-accent-strong hover:underline" onClick={() => onChange(null)}>Change</button>
+          <button type="button" className="text-xs font-medium text-accent-fg hover:underline" onClick={() => onChange(null)}>Change</button>
         </div>
       </div>
     );
@@ -26,17 +26,17 @@ export function PersonPicker({ value, onChange, label = "Customer" }: { value: P
     <div className="relative">
       <Input label={label} placeholder="Type a name, email or phone" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" />
       {q.length >= 2 && results.data && (
-        <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+        <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border border-line bg-surface shadow-lg">
           {results.data.items.length ? (
             results.data.items.map((p) => (
               <li key={p.id}>
-                <button type="button" className="block w-full px-3 py-2 text-left text-sm hover:bg-slate-50" onClick={() => { onChange(p); setQ(""); }}>
-                  {fullName(p)} <span className="text-slate-600">{p.email || p.phone}</span>
+                <button type="button" className="block w-full px-3 py-2 text-left text-sm hover:bg-surface-2" onClick={() => { onChange(p); setQ(""); }}>
+                  {fullName(p)} <span className="text-muted">{p.email || p.phone}</span>
                 </button>
               </li>
             ))
           ) : (
-            <li className="px-3 py-2 text-sm text-slate-600">No matches</li>
+            <li className="px-3 py-2 text-sm text-muted">No matches</li>
           )}
         </ul>
       )}

@@ -180,13 +180,19 @@ def desk(db: Session, org: Organization, req: DeskRequest, today: date | None = 
     other = req.other_fees if req.other_fees is not None else tax["other_fees"]
     trade_equity = req.trade_allowance - req.trade_payoff
     front_profit = (req.selling_price - req.invoice) if req.invoice else None
+    price_markup = (req.selling_price - req.cost) if req.cost else None
 
     rebates = candidate_rebates(db, org.id, req, today)
     options: list[dict] = []
     warnings: list[str] = []
 
     def profit_block(reserve: float = 0.0) -> dict:
-        return {"front": None if front_profit is None else round(front_profit, 2), "broker_fee": req.broker_fee, "reserve_estimate": round(reserve, 2)}
+        return {
+            "front": None if front_profit is None else round(front_profit, 2),
+            "markup": None if price_markup is None else round(price_markup, 2),
+            "broker_fee": req.broker_fee,
+            "reserve_estimate": round(reserve, 2),
+        }
 
     if "lease" in req.deal_types:
         matches = match_lease_programs(db, org.id, req, lease_terms, miles, today)

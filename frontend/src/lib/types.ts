@@ -23,7 +23,7 @@ export type DeskOption = {
   monthly_payment: number;
   due_at_signing: number;
   overrides?: Record<string, boolean>;
-  profit: { front: number | null; broker_fee: number; reserve_estimate: number };
+  profit: { front: number | null; markup?: number | null; broker_fee: number; reserve_estimate: number };
   result: Record<string, any>;
 };
 
@@ -72,5 +72,11 @@ export type Opportunity = {
   front_profit: number;
   broker_fee: number;
   is_renewal: boolean;
+  assigned_user_id: number | null;
+  created_at: string;
   updated_at: string;
+  person_phone?: string;
+  vehicle?: string;
+  follow_up?: "on_track" | "due_soon" | "overdue" | "stale" | "closed";
+  next_task_due?: string | null;
 };

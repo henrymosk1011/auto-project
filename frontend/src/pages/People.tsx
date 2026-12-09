@@ -3,6 +3,7 @@ import { Download, Plus, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Badge, Button, Empty, ErrorText, Input, Modal, PageHeader, Select, Spinner } from "../components/ui";
+import { CrmBar } from "../components/SectionNav";
 import { api, downloadFile, upload, type Page } from "../lib/api";
 import { date, fullName } from "../lib/format";
 import type { Person, Stage } from "../lib/types";
@@ -38,6 +39,7 @@ export default function People() {
 
   return (
     <div>
+      <CrmBar />
       <PageHeader
         title="People"
         subtitle="Leads and customers. Open someone to see quotes, vehicles and the full timeline."
@@ -59,8 +61,8 @@ export default function People() {
       />
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <Input placeholder="Search name, email, phone" aria-label="Search people" value={q} onChange={(e) => setQ(e.target.value)} className="max-w-xs" />
-        <label className="inline-flex items-center gap-2 pb-2 text-sm text-slate-800">
-          <input type="checkbox" className="h-4 w-4 accent-[#0f9d8a]" checked={showDead} onChange={(e) => setShowDead(e.target.checked)} /> Show dead leads
+        <label className="inline-flex items-center gap-2 pb-2 text-sm text-fg">
+          <input type="checkbox" className="h-4 w-4 accent-accent" checked={showDead} onChange={(e) => setShowDead(e.target.checked)} /> Show dead leads
         </label>
         <Select aria-label="Pipeline stage for imported people" value={importStage} onChange={(e) => setImportStage(e.target.value)} className="max-w-56">
           <option value="">Import without opportunities</option>
@@ -68,17 +70,17 @@ export default function People() {
         </Select>
         {selected.length > 0 && <Button variant="danger" size="sm" onClick={() => markDead.mutate()}>Mark {selected.length} dead</Button>}
       </div>
-      <p className="mb-3 text-xs text-slate-600">CSV columns: first_name, last_name, email, phone, address, city, state, zipcode, source, notes. A single name column also works.</p>
-      {importResult && <p className="mb-3 rounded-lg bg-accent-soft px-3 py-2 text-sm text-accent-strong" role="status">{importResult}</p>}
+      <p className="mb-3 text-xs text-muted">CSV columns: first_name, last_name, email, phone, address, city, state, zipcode, source, notes. A single name column also works.</p>
+      {importResult && <p className="mb-3 rounded-lg bg-accent-soft px-3 py-2 text-sm text-accent-fg" role="status">{importResult}</p>}
       <ErrorText error={list.error || doImport.error || markDead.error} />
       {list.isLoading ? (
         <Spinner />
       ) : !list.data?.items.length ? (
         <Empty title="No people found" />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div className="relative overflow-x-auto rounded-xl border border-line bg-surface">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
+            <thead className="bg-surface-2 text-xs uppercase tracking-wide text-muted">
               <tr>
                 <th scope="col" className="w-8 px-3 py-2"><span className="sr-only">Select</span></th>
                 <th scope="col" className="px-3 py-2 font-medium">Name</th>
@@ -88,26 +90,26 @@ export default function People() {
                 <th scope="col" className="px-3 py-2 font-medium">Added</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {list.data.items.map((p) => (
-                <tr key={p.id} className="hover:bg-slate-50">
+                <tr key={p.id} className="hover:bg-surface-2">
                   <td className="px-3 py-2">
                     <input
                       type="checkbox"
                       aria-label={`Select ${fullName(p)}`}
-                      className="h-4 w-4 accent-[#0f9d8a]"
+                      className="h-4 w-4 accent-accent"
                       checked={selected.includes(p.id)}
                       onChange={(e) => setSelected((s) => (e.target.checked ? [...s, p.id] : s.filter((x) => x !== p.id)))}
                     />
                   </td>
                   <td className="px-3 py-2">
-                    <Link to={`/crm/people/${p.id}`} className="font-medium text-accent-strong hover:underline">{fullName(p)}</Link>{" "}
+                    <Link to={`/crm/people/${p.id}`} className="font-medium text-accent-fg hover:underline">{fullName(p)}</Link>{" "}
                     {p.is_dead && <Badge tone="red">Dead</Badge>}
                   </td>
                   <td className="px-3 py-2">{p.phone}</td>
                   <td className="px-3 py-2">{p.email}</td>
                   <td className="px-3 py-2">{p.source}</td>
-                  <td className="px-3 py-2 text-slate-700">{date(p.created_at)}</td>
+                  <td className="px-3 py-2 text-fg-2">{date(p.created_at)}</td>
                 </tr>
               ))}
             </tbody>
